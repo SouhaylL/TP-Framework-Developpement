@@ -1,0 +1,20 @@
+@model AspCoreFirstApp.Models.Movie
+
+<style>
+    .details-wrapper { width: 60%; margin: 0 auto; }
+    .details-box { display: flex; gap: 20px; align-items: flex-start; }
+    .img-box { width: 200px; height: 300px; border: 1px solid #ddd; background: white; }
+    .details-card { border: 1px solid #ddd; border-radius: 4px; padding: 12px 16px; }
+    .details-card p { margin: 4px 0; }
+</style>
+
+<div class="details-wrapper">
+    <h2>Détails du Film</h2>
+    <div class="details-box">
+        <div class="img-box"></div>
+        <div class="details-card">
+            <p><strong>ID :</strong> @Model.Id</p>
+            <p><strong>Nom :</strong> @Model.Name</p>
+        </div>
+    </div>
+</div>

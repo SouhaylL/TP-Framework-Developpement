@@ -1,0 +1,28 @@
+@model List<AspCoreFirstApp.Models.Movie>
+
+<style>
+    .movie-table { width: 60%; margin: 0 auto; border-collapse: collapse; }
+    .movie-table th, .movie-table td { padding: 12px 16px; text-align: left; vertical-align: top; }
+    .movie-table tbody tr:nth-child(odd) { background-color: #f2f2f2; }
+    .movie-table tbody tr { border-bottom: 1px solid #ddd; }
+    .img-box { width: 50px; height: 70px; border: 1px solid #ddd; border-radius: 4px; background: white; }
+    .title { width: 60%; margin: 0 auto 10px; }
+</style>
+
+<h2 class="title">Liste des Films</h2>
+
+<table class="movie-table">
+    <thead>
+        <tr><th>ID</th><th>Nom</th><th>Image</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Id</td>
+                <td><a asp-action="MovieDetails" asp-route-id="@m.Id">@m.Name</a></td>
+                <td><div class="img-box"></div></td>
+            </tr>
+        }
+    </tbody>
+</table>
