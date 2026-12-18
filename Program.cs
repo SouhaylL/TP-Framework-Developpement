@@ -20,13 +20,15 @@ builder.Services.AddSingleton<ReviewService>();
 builder.Services.AddSingleton(mongoClient.GetDatabase(builder.Configuration["MongoDb:DatabaseName"]));
 builder.Services.AddScoped<RentalService>();
 builder.Services
-    .AddRepository<Movie, CatalogDbContext>()
     .AddRepository<Genre, CatalogDbContext>()
     .AddRepository<Customer, RentalDbContext>()
     .AddRepository<Rental, RentalDbContext>()
     .AddRepository<MembershipType, RentalDbContext>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
 builder.Services.AddScoped<IRentalUnitOfWork, RentalUnitOfWork>();
+builder.Services.AddScoped<IGenericRepository<Movie>>(sp => sp.GetRequiredService<IMovieRepository>());
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
 var app = builder.Build();
 
