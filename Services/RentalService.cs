@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using TP2.Data;
 using TP2.Models;
 
 namespace TP2.Services;
@@ -8,11 +9,11 @@ public record RentalResult(bool Success, string? Error = null);
 
 public class RentalService
 {
-    private readonly ApplicationdbContext _catalog;
+    private readonly CatalogDbContext _catalog;
     private readonly RentalDbContext _rental;
     private readonly ILogger<RentalService> _logger;
 
-    public RentalService(ApplicationdbContext catalog, RentalDbContext rental, ILogger<RentalService> logger)
+    public RentalService(CatalogDbContext catalog, RentalDbContext rental, ILogger<RentalService> logger)
     {
         _catalog = catalog;
         _rental = rental;

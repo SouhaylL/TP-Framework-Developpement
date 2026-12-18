@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using TP2.Models;
 using System.Text.Json;
 
-namespace TP2.Models;
+namespace TP2.Data;
 
-public class ApplicationdbContext : DbContext
+public class CatalogDbContext : DbContext
 {
-    public ApplicationdbContext(DbContextOptions<ApplicationdbContext> options) : base(options) { }
+    public CatalogDbContext(DbContextOptions<CatalogDbContext> options) : base(options) { }
 
     public DbSet<Movie>? movies { get; set; }
     public DbSet<Genre> genres { get; set; }

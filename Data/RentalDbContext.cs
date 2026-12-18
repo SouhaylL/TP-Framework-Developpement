@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using TP2.Models;
 
-namespace TP2.Models;
+namespace TP2.Data;
 
 public class RentalDbContext : DbContext
 {

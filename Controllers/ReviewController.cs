@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TP2.Data;
 using TP2.Models;
 using TP2.Services;
 
@@ -8,10 +9,10 @@ namespace TP2.Controllers
     public class ReviewController : Controller
     {
         private readonly ReviewService _reviews;
-        private readonly ApplicationdbContext _catalog;
+        private readonly CatalogDbContext _catalog;
         private readonly RentalDbContext _rental;
 
-        public ReviewController(ReviewService reviews, ApplicationdbContext catalog, RentalDbContext rental)
+        public ReviewController(ReviewService reviews, CatalogDbContext catalog, RentalDbContext rental)
         {
             _reviews = reviews;
             _catalog = catalog;

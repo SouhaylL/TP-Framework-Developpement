@@ -1,5 +1,6 @@
 using TP2.Models;
 using TP2.Services;
+using TP2.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -8,11 +9,11 @@ namespace TP2.Controllers
 {
     public class MovieController : Controller
     {
-        private readonly ApplicationdbContext _db;
+        private readonly CatalogDbContext _db;
         private readonly RentalService _rentalService;
         private readonly ReviewService _reviewService;
 
-        public MovieController(ApplicationdbContext db, RentalService rentalService, ReviewService reviewService)
+        public MovieController(CatalogDbContext db, RentalService rentalService, ReviewService reviewService)
         {
             _db = db;
             _rentalService = rentalService;

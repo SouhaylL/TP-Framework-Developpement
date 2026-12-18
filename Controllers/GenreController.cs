@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TP2.Models;
+using TP2.Data;
 namespace TP2.Controllers;
 public class GenreController : Controller
 {
-    private readonly ApplicationdbContext _db;
-    public GenreController(ApplicationdbContext db) => _db = db;
+    private readonly CatalogDbContext _db;
+    public GenreController(CatalogDbContext db) => _db = db;
     public async Task<IActionResult> Index()
         => View(await _db.genres.AsNoTracking().ToListAsync());
     public IActionResult Create() => View();

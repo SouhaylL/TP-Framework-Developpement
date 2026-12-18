@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using TP2.Data;
 using TP2.Models;
 using TP2.Services;
 using MongoDB.Driver;
@@ -7,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<ApplicationdbContext>(options =>
+builder.Services.AddDbContext<CatalogDbContext>(options =>
     options.UseMySql(connectionString, Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(connectionString)));
 var rentalConnection = builder.Configuration.GetConnectionString("DefaultConnection2");
 builder.Services.AddDbContext<RentalDbContext>(options =>
