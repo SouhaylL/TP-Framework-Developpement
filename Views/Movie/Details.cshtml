@@ -1,0 +1,130 @@
+@model TP2.Models.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+    var movie = Model.Movie;
+    var customerNames = Model.Customers.ToDictionary(c => c.Value, c => c.Text);
+}
+
+<h2>@movie.Name</h2>
+<p><strong>ID :</strong> @movie.Id</p>
+<p><strong>Genre :</strong> @movie.Genre?.Name</p>
+<p><strong>Disponibilité :</strong> @(movie.IsAvailable ? "Disponible" : "Loué")</p>
+<p>
+    <strong>Note moyenne :</strong>
+    @if (Model.AverageRating.HasValue)
+    {
+        <span>@Model.AverageRating.Value.ToString("0.0") / 5 (@Model.ReviewCount avis)</span>
+    }
+    else
+    {
+        <span class="text-muted">Aucun avis pour le moment</span>
+    }
+</p>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (movie.IsAvailable)
+{
+    if (Model.Customers.Any())
+    {
+        <form asp-action="Rent" method="post" class="mb-3">
+            <input type="hidden" name="id" value="@movie.Id" />
+            <div class="mb-2">
+                <label for="customerId" class="form-label">Client</label>
+                <select id="customerId" name="customerId" class="form-select" asp-items="Model.Customers"></select>
+            </div>
+            <button type="submit" class="btn btn-primary">Louer</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-muted">Aucun client enregistré : ajoutez-en un avant de louer.</p>
+    }
+}
+
+<hr />
+<h3>Avis des clients</h3>
+
+@if (TempData["ReviewError"] != null)
+{
+    <div class="alert alert-danger">@TempData["ReviewError"]</div>
+}
+@if (TempData["ReviewSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["ReviewSuccess"]</div>
+}
+
+@if (!Model.Reviews.Any())
+{
+    <p class="text-muted">Soyez le premier à donner un avis.</p>
+}
+else
+{
+    foreach (var r in Model.Reviews)
+    {
+        var author = customerNames.TryGetValue(r.CustomerId.ToString(), out var name) ? name : "Client #" + r.CustomerId;
+        var isSpoiler = r.Extra != null && r.Extra.TryGetValue("spoiler", out var sp) && sp is bool b && b;
+
+        <div class="card mb-2">
+            <div class="card-body">
+                <strong>@author</strong> : @r.Rating / 5
+                @if (isSpoiler)
+                {
+                    <span class="badge bg-warning text-dark">spoiler</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(r.Comment))
+                {
+                    <p class="mb-1">@r.Comment</p>
+                }
+                @foreach (var tag in r.Tags)
+                {
+                    <span class="badge bg-secondary">@tag</span>
+                }
+                <div class="text-muted small">@r.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+        </div>
+    }
+}
+
+<h4 class="mt-4">Donner un avis</h4>
+@if (Model.Customers.Any())
+{
+    <form asp-controller="Review" asp-action="Create" method="post">
+        <input type="hidden" name="MovieId" value="@movie.Id" />
+        <div class="mb-2">
+            <label for="reviewCustomerId" class="form-label">Client</label>
+            <select id="reviewCustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"></select>
+        </div>
+        <div class="mb-2">
+            <label for="rating" class="form-label">Note (1 à 5)</label>
+            <input id="rating" name="Rating" type="number" min="1" max="5" value="5" class="form-control" />
+        </div>
+        <div class="mb-2">
+            <label for="comment" class="form-label">Commentaire</label>
+            <textarea id="comment" name="Comment" class="form-control" rows="3" maxlength="500"></textarea>
+        </div>
+        <div class="mb-2">
+            <label for="tags" class="form-label">Étiquettes (séparées par des virgules)</label>
+            <input id="tags" name="Tags" class="form-control" />
+        </div>
+        <div class="form-check mb-3">
+            <input id="spoiler" name="Spoiler" type="checkbox" value="true" class="form-check-input" />
+            <label for="spoiler" class="form-check-label">Contient un spoiler</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Publier l'avis</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">Aucun client enregistré pour publier un avis.</p>
+}
+
+<a asp-action="Index">Retour à la liste</a>

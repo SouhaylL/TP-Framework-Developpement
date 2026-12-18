@@ -1,0 +1,21 @@
+@model IEnumerable<TP2.Models.Genre>
+
+<h2>Liste des genres</h2>
+
+<p><a asp-action="Create">Nouveau genre</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+            </tr>
+        }
+    </tbody>
+</table>
