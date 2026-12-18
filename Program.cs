@@ -29,13 +29,6 @@ builder.Services.AddScoped<ICatalogUnitOfWork, CatalogUnitOfWork>();
 builder.Services.AddScoped<IRentalUnitOfWork, RentalUnitOfWork>();
 
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
-{
-    var sp = scope.ServiceProvider;
-    var movies = await sp.GetRequiredService<IGenericRepository<Movie>>().GetAllAsync();
-    var customers = await sp.GetRequiredService<IGenericRepository<Customer>>().GetAllAsync();
-    Console.WriteLine($"Films : {movies.Count}, Clients : {customers.Count}");
-}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
