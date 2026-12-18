@@ -1,0 +1,27 @@
+@model TP2.Models.MovieCustomerViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<h2>@Model.Movie.Name</h2>
+<p><strong>ID :</strong> @Model.Movie.Id</p>
+<p><strong>Genre :</strong> @Model.Movie.Genre?.Name</p>
+<p><strong>Disponibilité :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Loué")</p>
+
+<h3>Clients</h3>
+@if (Model.Customers.Any())
+{
+    <ul>
+        @foreach (var customer in Model.Customers)
+        {
+            <li>@customer.Name</li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Aucun client pour ce film.</p>
+}
+
+<a asp-action="Index">Retour à la liste</a>

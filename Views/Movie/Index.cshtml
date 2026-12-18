@@ -1,0 +1,53 @@
+@model IEnumerable<TP2.Models.Movie>
+@{ ViewData["Title"] = "Films"; }
+@{
+    var currentSort = ViewData["CurrentSort"] as string ?? "";
+    var currentPage = ViewData["Page"] as int? ?? 1;
+    var totalPages = ViewData["TotalPages"] as int? ?? 1;
+    var pageSize = ViewData["PageSize"] as int? ?? 5;
+}
+
+<h1>Films</h1>
+<p><a asp-action="Create" class="btn btn-primary">Nouveau film</a></p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["NameSort"]" asp-route-pageSize="@pageSize">Nom</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@ViewData["GenreSort"]" asp-route-pageSize="@pageSize">Genre</a></th>
+            <th>Disponible</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Name</td>
+            <td>@m.Genre?.Name</td>
+            <td>@(m.IsAvailable ? "Oui" : "Non")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@m.Id">Détails</a> |
+                <a asp-action="Edit" asp-route-id="@m.Id">Modifier</a> |
+                <a asp-action="Delete" asp-route-id="@m.Id">Supprimer</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+            <a class="page-link" asp-action="Index"
+               asp-route-sortOrder="@currentSort" asp-route-page="@(currentPage - 1)" asp-route-pageSize="@pageSize">Précédent</a>
+        </li>
+        <li class="page-item disabled">
+            <span class="page-link">Page @currentPage / @(totalPages == 0 ? 1 : totalPages)</span>
+        </li>
+        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+            <a class="page-link" asp-action="Index"
+               asp-route-sortOrder="@currentSort" asp-route-page="@(currentPage + 1)" asp-route-pageSize="@pageSize">Suivant</a>
+        </li>
+    </ul>
+</nav>
