@@ -10,10 +10,10 @@ namespace TP2.Controllers
     public class MovieController : Controller
     {
         private readonly CatalogDbContext _db;
-        private readonly RentalService _rentalService;
+        private readonly IRentalService _rentalService;
         private readonly ReviewService _reviewService;
 
-        public MovieController(CatalogDbContext db, RentalService rentalService, ReviewService reviewService)
+        public MovieController(CatalogDbContext db, IRentalService rentalService, ReviewService reviewService)
         {
             _db = db;
             _rentalService = rentalService;

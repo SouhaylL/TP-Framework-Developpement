@@ -18,7 +18,8 @@ var mongoClient = new MongoClient(builder.Configuration["MongoDb:ConnectionStrin
 builder.Services.AddSingleton<IMongoClient>(mongoClient);
 builder.Services.AddSingleton<ReviewService>();
 builder.Services.AddSingleton(mongoClient.GetDatabase(builder.Configuration["MongoDb:DatabaseName"]));
-builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services
     .AddRepository<Genre, CatalogDbContext>()
     .AddRepository<Customer, RentalDbContext>()
