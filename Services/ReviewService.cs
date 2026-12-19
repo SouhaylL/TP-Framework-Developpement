@@ -1,32 +1,58 @@
-using MongoDB.Driver;
+using Microsoft.EntityFrameworkCore;
 using TP2.Models;
+using TP2.Repositories;
+using TP2.ViewModels;
 
 namespace TP2.Services;
 
-public class ReviewService
-{
-    private readonly IMongoCollection<Review> _reviews;
+public record ReviewResult(bool Success, string? Error = null);
 
-    public ReviewService(IMongoDatabase db)
+public interface IReviewService
+{
+    Task<IReadOnlyList<Review>> GetByMovieAsync(int movieId);
+    Task<(double? Average, int Count)> GetStatsAsync(int movieId);
+    Task<ReviewResult> AddReviewAsync(ReviewInput input);
+}
+
+public class ReviewService : IReviewService
+{
+    private readonly IReviewRepository _reviews;
+    private readonly IMovieRepository _movies;
+    private readonly IGenericRepository<Customer> _customers;
+
+    public ReviewService(IReviewRepository reviews, IMovieRepository movies, IGenericRepository<Customer> customers)
     {
-        _reviews = db.GetCollection<Review>("reviews");
+        _reviews = reviews;
+        _movies = movies;
+        _customers = customers;
     }
 
-    public async Task<List<Review>> GetByMovieAsync(int movieId) =>
-        await _reviews.Find(r => r.MovieId == movieId)
-                      .SortByDescending(r => r.CreatedAt)
-                      .ToListAsync();
+    public Task<IReadOnlyList<Review>> GetByMovieAsync(int movieId) => _reviews.GetByMovieAsync(movieId);
+    public Task<(double? Average, int Count)> GetStatsAsync(int movieId) => _reviews.GetStatsAsync(movieId);
 
-    public Task AddAsync(Review review) => _reviews.InsertOneAsync(review);
-
-    public async Task<(double? Average, int Count)> GetStatsAsync(int movieId)
+    public async Task<ReviewResult> AddReviewAsync(ReviewInput input)
     {
-        var stats = await _reviews.Aggregate()
-            .Match(r => r.MovieId == movieId)
-            .Group(r => r.MovieId, g => new { Avg = g.Average(x => x.Rating), Count = g.Count() })
-            .FirstOrDefaultAsync();
+        // MongoDB n'a pas de clé étrangère : la cohérence est vérifiée ici, dans le service
+        if (!await _movies.Query().AnyAsync(m => m.Id == input.MovieId))
+            return new ReviewResult(false, "Film introuvable.");
+        if (!await _customers.Query().AnyAsync(c => c.Id == input.CustomerId))
+            return new ReviewResult(false, "Client introuvable.");
 
-        if (stats == null) return (null, 0);
-        return (stats.Avg, stats.Count);
+        var review = new Review
+        {
+            MovieId = input.MovieId,
+            CustomerId = input.CustomerId,
+            Rating = input.Rating,
+            Comment = string.IsNullOrWhiteSpace(input.Comment) ? null : input.Comment.Trim(),
+            Tags = (input.Tags ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList()
+        };
+
+        if (input.Spoiler)
+            review.Extra = new Dictionary<string, object> { ["spoiler"] = true };
+
+        await _reviews.AddAsync(review);
+        return new ReviewResult(true);
     }
 }

@@ -1,3 +1,5 @@
+﻿namespace TP2.ViewModels;
+
 public class RentalHistoryItemVm
 {
     public int RentalId { get; set; }

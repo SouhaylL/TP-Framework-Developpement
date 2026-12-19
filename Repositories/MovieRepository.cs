@@ -19,4 +19,11 @@ public class MovieRepository : GenericRepository<Movie>, IMovieRepository
                   .Include(m => m.Genre)
                   .Where(m => m.IsAvailable)
                   .ToListAsync();
+    public async Task<bool> TryReserveAsync(int movieId) =>
+    await _set.Where(m => m.Id == movieId && m.IsAvailable)
+              .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsAvailable, false)) == 1;
+
+    public async Task ReleaseAsync(int movieId) =>
+        await _set.Where(m => m.Id == movieId)
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsAvailable, true));
 }

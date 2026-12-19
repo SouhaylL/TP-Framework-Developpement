@@ -1,22 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using TP2.Models;
-using TP2.Data;
-namespace TP2.Controllers;
-public class GenreController : Controller
+using TP2.Services;
+
+namespace TP2.Controllers
 {
-    private readonly CatalogDbContext _db;
-    public GenreController(CatalogDbContext db) => _db = db;
-    public async Task<IActionResult> Index()
-        => View(await _db.genres.AsNoTracking().ToListAsync());
-    public IActionResult Create() => View();
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Name")] Genre genre)
+    public class GenreController : Controller
     {
-        if (!ModelState.IsValid) return View(genre);
-        _db.genres.Add(genre);
-        await _db.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        private readonly IGenreService _genres;
+        public GenreController(IGenreService genres) => _genres = genres;
+
+        public async Task<IActionResult> Index() => View(await _genres.GetAllAsync());
+
+        public IActionResult Create() => View();
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Name")] Genre genre)
+        {
+            if (!ModelState.IsValid) return View(genre);
+            await _genres.CreateAsync(genre);
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

@@ -1,4 +1,4 @@
-@model IEnumerable<TP2.Models.CustomerListItemViewModel>
+﻿@model IEnumerable<TP2.Models.Customer>
 @{ ViewData["Title"] = "Clients"; }
 
 <h1>Clients</h1>
@@ -19,8 +19,8 @@
         <tr>
             <td>@c.Name</td>
             <td>@c.Email</td>
-            <td>@c.MembershipName</td>
-            <td>@c.DiscountPercent %</td>
+            <td>@c.MembershipType?.Name</td>
+            <td>@c.MembershipType?.DiscountPercent %</td>
         </tr>
     }
     </tbody>

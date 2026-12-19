@@ -1,0 +1,27 @@
+@model IEnumerable<TP2.ViewModels.CustomerListItemViewModel>
+@{ ViewData["Title"] = "Clients (projection)"; }
+
+<h1>Clients (projection)</h1>
+<p class="text-muted">Cette liste utilise un <code>Select</code> vers un ViewModel : seules quatre colonnes sont lues dans la base.</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Abonnement</th>
+            <th>Remise</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var c in Model)
+    {
+        <tr>
+            <td>@c.Name</td>
+            <td>@c.Email</td>
+            <td>@c.MembershipName</td>
+            <td>@c.DiscountPercent %</td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,4 +1,5 @@
-namespace TP2.Models
+﻿using TP2.Models;
+namespace TP2.ViewModels
 {
     public class CustomerListItemViewModel
     {

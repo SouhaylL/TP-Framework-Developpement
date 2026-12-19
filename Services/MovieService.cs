@@ -9,11 +9,13 @@ public class MovieService : IMovieService
 {
     private readonly IMovieRepository _movies;
     private readonly IGenericRepository<Genre> _genres;
+    private readonly ICatalogUnitOfWork _uow;
 
-    public MovieService(IMovieRepository movies, IGenericRepository<Genre> genres)
+    public MovieService(IMovieRepository movies, IGenericRepository<Genre> genres, ICatalogUnitOfWork uow)
     {
         _movies = movies;
         _genres = genres;
+        _uow = uow;
     }
 
     public async Task<IReadOnlyList<Movie>> GetMoviesByGenreNameAsync(string genreName) =>
@@ -123,5 +125,57 @@ public class MovieService : IMovieService
                 IsAvailable = m.IsAvailable
             })
             .ToListAsync();
+    }
+    public async Task<PagedResult<Movie>> GetPagedAsync(string? sortOrder, int page, int pageSize)
+    {
+        if (pageSize < 1) pageSize = 5;
+        IQueryable<Movie> query = _movies.Query().Include(m => m.Genre);
+
+        IOrderedQueryable<Movie> ordered = sortOrder switch
+        {
+            "id_desc"    => query.OrderByDescending(m => m.Id),
+            "name"       => query.OrderBy(m => m.Name).ThenBy(m => m.Id),
+            "name_desc"  => query.OrderByDescending(m => m.Name).ThenBy(m => m.Id),
+            "genre"      => query.OrderBy(m => m.Genre!.Name).ThenBy(m => m.Id),
+            "genre_desc" => query.OrderByDescending(m => m.Genre!.Name).ThenBy(m => m.Id),
+            _            => query.OrderBy(m => m.Id)
+        };
+
+        var total = await query.CountAsync();
+        var totalPages = (int)Math.Ceiling(total / (double)pageSize);
+        if (page < 1) page = 1;
+        if (totalPages > 0 && page > totalPages) page = totalPages;
+
+        var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+        return new PagedResult<Movie> { Items = items, Page = page, PageSize = pageSize, TotalCount = total };
+    }
+
+    public Task<Movie?> GetByIdAsync(int id) =>
+        _movies.Query().Include(m => m.Genre).FirstOrDefaultAsync(m => m.Id == id);
+
+    public async Task CreateAsync(Movie movie)
+    {
+        movie.IsAvailable = true;   // règle métier : un film créé est disponible
+        await _movies.AddAsync(movie);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task<bool> UpdateAsync(int id, string? name, Guid genreId)
+    {
+        var movie = await _movies.GetByIdAsync(id);   // entité suivie : seuls Name et GenreId changent
+        if (movie == null) return false;
+        movie.Name = name;
+        movie.GenreId = genreId;
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var movie = await _movies.GetByIdAsync(id);
+        if (movie == null) return false;
+        _movies.Remove(movie);
+        await _uow.SaveChangesAsync();
+        return true;
     }
 }
