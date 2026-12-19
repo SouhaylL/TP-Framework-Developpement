@@ -157,4 +157,35 @@ public class RentalService : IRentalService
 
         return counts.Count == 0 ? 0 : counts.Average();
     }
+    // I.6 : un historique qui traverse deux bases = deux requêtes, rapprochées en mémoire
+    public async Task<IReadOnlyList<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId)
+    {
+        // Requête 1 (base de location) : les locations du client, les plus récentes d'abord
+        var rentals = await _rentals.Query()
+            .Where(r => r.CustomerId == customerId)
+            .OrderByDescending(r => r.RentedAt)
+            .ThenByDescending(r => r.Id)
+            .Select(r => new { r.Id, r.MovieId, r.RentedAt })
+            .ToListAsync();
+
+        if (rentals.Count == 0) return Array.Empty<RentalHistoryItemVm>();
+
+        // Requête 2 (catalogue) : UNE seule requête WHERE Id IN (...) pour tous les titres
+        var movieIds = rentals.Select(r => r.MovieId).Distinct().ToList();
+        var titles = await _movies.Query()
+            .Where(m => movieIds.Contains(m.Id))
+            .Select(m => new { m.Id, m.Name })
+            .ToDictionaryAsync(m => m.Id, m => m.Name);
+
+        // Rapprochement en mémoire (LINQ to Objects), sans aucun accès à la base
+        return rentals
+            .Select(r => new RentalHistoryItemVm
+            {
+                RentalId = r.Id,
+                MovieId = r.MovieId,
+                Title = titles.TryGetValue(r.MovieId, out var t) && t != null ? t : "(film supprimé)",
+                RentedAt = r.RentedAt
+            })
+            .ToList();
+    }
 }

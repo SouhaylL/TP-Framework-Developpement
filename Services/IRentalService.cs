@@ -12,4 +12,5 @@ public interface IRentalService
     Task<IReadOnlyList<MostRentedMovieVm>> GetMostRentedMoviesAsync(int top);          // 10
     Task<IReadOnlyList<MovieListItemVm>> GetNeverRentedMoviesAsync();                  // 11
     Task<double> GetAverageRentalsPerCustomerAsync();                                  // 12
+    Task<IReadOnlyList<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId);
 }
