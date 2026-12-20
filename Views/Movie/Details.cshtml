@@ -1,7 +1,7 @@
 ﻿@model TP2.ViewModels.MovieDetailsViewModel
 
 @{
-    ViewData["Title"] = "DÃ©tails du film";
+    ViewData["Title"] = "Détails du film";
     var movie = Model.Movie;
     var customerNames = Model.Customers.ToDictionary(c => c.Value, c => c.Text);
 }
@@ -9,7 +9,7 @@
 <h2>@movie.Name</h2>
 <p><strong>ID :</strong> @movie.Id</p>
 <p><strong>Genre :</strong> @movie.Genre?.Name</p>
-<p><strong>DisponibilitÃ© :</strong> @(movie.IsAvailable ? "Disponible" : "LouÃ©")</p>
+<p><strong>Disponibilité :</strong> @(movie.IsAvailable ? "Disponible" : "Loué")</p>
 <p>
     <strong>Note moyenne :</strong>
     @if (Model.AverageRating.HasValue)
@@ -46,7 +46,7 @@
     }
     else
     {
-        <p class="text-muted">Aucun client enregistrÃ© : ajoutez-en un avant de louer.</p>
+        <p class="text-muted">Aucun client enregistré : ajoutez-en un avant de louer.</p>
     }
 }
 
@@ -64,7 +64,7 @@
 
 @if (!Model.Reviews.Any())
 {
-    <p class="text-muted">Soyez le premier Ã  donner un avis.</p>
+    <p class="text-muted">Soyez le premier à donner un avis.</p>
 }
 else
 {
@@ -104,7 +104,7 @@ else
             <select id="reviewCustomerId" name="CustomerId" class="form-select" asp-items="Model.Customers"></select>
         </div>
         <div class="mb-2">
-            <label for="rating" class="form-label">Note (1 Ã  5)</label>
+            <label for="rating" class="form-label">Note (1 à 5)</label>
             <input id="rating" name="Rating" type="number" min="1" max="5" value="5" class="form-control" />
         </div>
         <div class="mb-2">
@@ -112,7 +112,7 @@ else
             <textarea id="comment" name="Comment" class="form-control" rows="3" maxlength="500"></textarea>
         </div>
         <div class="mb-2">
-            <label for="tags" class="form-label">Ã‰tiquettes (sÃ©parÃ©es par des virgules)</label>
+            <label for="tags" class="form-label">Étiquettes (séparées par des virgules)</label>
             <input id="tags" name="Tags" class="form-control" />
         </div>
         <div class="form-check mb-3">
@@ -124,7 +124,7 @@ else
 }
 else
 {
-    <p class="text-muted">Aucun client enregistrÃ© pour publier un avis.</p>
+    <p class="text-muted">Aucun client enregistré pour publier un avis.</p>
 }
 
-<a asp-action="Index">Retour Ã  la liste</a>
+<a asp-action="Index">Retour à la liste</a>

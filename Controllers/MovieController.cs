@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using TP2.Models;
@@ -25,6 +26,7 @@ namespace TP2.Controllers
         private async Task LoadGenresAsync(Guid? selected = null) =>
             ViewBag.GenreId = new SelectList(await _genres.GetAllAsync(), "Id", "Name", selected);
 
+        [AllowAnonymous]
         [Route("Movie")]
         [Route("Movie/Index")]
         public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
@@ -41,12 +43,14 @@ namespace TP2.Controllers
             return View(result.Items);
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
             await LoadGenresAsync();
             return View();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
@@ -60,6 +64,7 @@ namespace TP2.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var movie = await _movies.GetByIdAsync(id);
@@ -68,6 +73,7 @@ namespace TP2.Controllers
             return View(movie);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId")] Movie movie)
@@ -82,6 +88,7 @@ namespace TP2.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var movie = await _movies.GetByIdAsync(id);
@@ -89,6 +96,7 @@ namespace TP2.Controllers
             return View(movie);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
@@ -97,10 +105,12 @@ namespace TP2.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [AllowAnonymous]
         [Route("Movie/released/{year:int:length(4)}/{month:int:range(1,12)?}")]
         public IActionResult ByRelease(int year, int? month) =>
             Content($"Year: {year}, Month: {month?.ToString() ?? "N/A"}");
 
+        [AllowAnonymous]
         [Route("Movie/Details/{id:int}")]
         public async Task<IActionResult> Details(int id)
         {
@@ -119,6 +129,7 @@ namespace TP2.Controllers
             return View(vm);
         }
 
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Rent(int id, int customerId)
