@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
 using TP2.Data;
 using TP2.Models;
@@ -46,8 +47,30 @@ builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<IUserCustomerService, UserCustomerService>();
+
+var identityConnection = builder.Configuration.GetConnectionString("IdentityConnection");
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseMySql(identityConnection,
+        Microsoft.EntityFrameworkCore.ServerVersion.AutoDetect(identityConnection)));
+
+builder.Services.AddDefaultIdentity<ApplicationUser>(o => o.SignIn.RequireConfirmedAccount = false)
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+
+builder.Services.Configure<IdentityOptions>(o =>
+{
+    o.Password.RequiredLength = 8;
+    o.Password.RequireDigit = true;
+    o.Password.RequireUppercase = true;
+    o.Password.RequireLowercase = true;
+    o.Password.RequireNonAlphanumeric = false;
+});
+
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
+await IdentitySeeder.SeedAsync(app.Services);
 
 // Pipeline HTTP
 if (!app.Environment.IsDevelopment())
@@ -59,6 +82,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();   
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -67,5 +91,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapRazorPages().WithStaticAssets();
 
 app.Run();
