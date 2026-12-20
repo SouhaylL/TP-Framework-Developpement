@@ -128,16 +128,5 @@ namespace TP2.Controllers
             };
             return View(vm);
         }
-
-        [Authorize]
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Rent(int id, int customerId)
-        {
-            var result = await _rentalService.RentMovieAsync(id, customerId);
-            if (result.Success) TempData["Success"] = "Location enregistrée.";
-            else TempData["Error"] = result.Error;
-            return RedirectToAction(nameof(Details), new { id });
-        }
     }
 }

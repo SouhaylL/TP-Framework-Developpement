@@ -39,6 +39,10 @@ public class RentalService : IRentalService
         if (!await _movies.Query().AnyAsync(m => m.Id == movieId))
             return new RentalResult(false, "Film introuvable.");
 
+        // Business rule: a customer cannot rent the same movie twice
+        if (await _rentals.Query().AnyAsync(r => r.CustomerId == customerId && r.MovieId == movieId))
+            return new RentalResult(false, "Vous avez déjà loué ce film.");
+
         // Réservation atomique dans le catalogue (concurrence optimiste)
         if (!await _movies.TryReserveAsync(movieId))
             return new RentalResult(false, "Ce film n'est plus disponible.");
@@ -160,5 +164,32 @@ public class RentalService : IRentalService
                 RentedAt = r.RentedAt
             })
             .ToList();
+    }
+    // Ownership check in the query itself: a rental of another customer is simply "not found"
+    public async Task<RentalDetailsVm?> GetRentalDetailsAsync(int rentalId, int customerId)
+    {
+        var r = await _rentals.Query()
+            .Where(x => x.Id == rentalId && x.CustomerId == customerId)
+            .Select(x => new
+            {
+                x.Id, x.MovieId, x.RentedAt,
+                CustomerName = x.Customer!.Name,
+                CustomerEmail = x.Customer.Email
+            })
+            .FirstOrDefaultAsync();
+        if (r == null) return null;
+
+        var title = await _movies.Query()
+            .Where(m => m.Id == r.MovieId).Select(m => m.Name).FirstOrDefaultAsync();
+
+        return new RentalDetailsVm
+        {
+            RentalId = r.Id,
+            MovieId = r.MovieId,
+            Title = title ?? "(film supprimé)",
+            RentedAt = r.RentedAt,
+            CustomerName = r.CustomerName,
+            CustomerEmail = r.CustomerEmail
+        };
     }
 }
